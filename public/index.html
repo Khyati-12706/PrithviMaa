@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="/scripts.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prithvimaa - Sustainable Products</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: url('https://source.unsplash.com/1600x900/?nature,greenery') no-repeat center center/cover;
+        }
+        .login-box {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            width: 300px;
+        }
+        .login-box input {
+            width: 90%;
+            padding: 8px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 5px;
+        }
+        .login-box button {
+            background: #27ae60;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+        }
+        .hidden {
+            display: none;
+        }
+        .product-container, .wishlist-container, .cart-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        .product-card, .wishlist-item, .cart-item {
+            background: white;
+            color: black;
+            padding: 15px;
+            border-radius: 10px;
+            width: 250px;
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 15px;
+            background: #145a32;
+        }
+        .top-bar button {
+            background: #27ae60;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+        }
+        .wishlist-empty {
+            font-size: 18px;
+            color: #fff;
+            font-weight: bold;
+        }
+    </style>
+    <script defer>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (!localStorage.getItem("user")) {
+                document.getElementById("login-page").classList.remove("hidden");
+            } else {
+                loadUserInfo();
+                displayProducts();
+            }
+        });
+
+        function login(event) {
+            event.preventDefault();
+            let user = {
+                name: document.getElementById("login-name").value,
+                phone: document.getElementById("login-phone").value,
+                address: document.getElementById("login-address").value
+            };
+            localStorage.setItem("user", JSON.stringify(user));
+            loadUserInfo();
+            document.getElementById("login-page").classList.add("hidden");
+            document.getElementById("home-page").classList.remove("hidden");
+            displayProducts();
+        }
+
+        function loadUserInfo() {
+            let user = JSON.parse(localStorage.getItem("user"));
+            document.getElementById("user-info").innerHTML = `
+                <h2>Welcome, ${user.name}!</h2>
+                <p>📞 ${user.phone}</p>
+                <p>📍 ${user.address}</p>
+            `;
+        }
+        const products = [
+            { name: "Bamboo Chair", category: "furniture", price: 1500 , greenpoints: 10},
+            { name: "Recycled Wood Desk", category: "furniture", price: 5000 , greenpoints: 30},
+            { name: "Organic Cotton T-Shirt", category: "clothing", price: 800 , greenpoints: 10},
+    { name: "Handmade Wooden Stool", category: "furniture", price: 1200, image: "images/wooden-stool.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Dining Table", category: "furniture", price: 12000, image: "images/dining-table.jpg" , greenpoints: 90},
+    { name: "Organic Cotton Sofa", category: "furniture", price: 25000, image: "images/cotton-sofa.jpg" , greenpoints: 100},
+    { name: "Recycled Plastic Chair", category: "furniture", price: 2200, image: "images/plastic-chair.jpg" , greenpoints: 30},
+    { name: "Cork Coffee Table", category: "furniture", price: 5000, image: "images/cork-table.jpg" , greenpoints: 50},
+    { name: "Sustainable Bed Frame", category: "furniture", price: 18000, image: "images/bed-frame.jpg" , greenpoints: 20},
+    { name: "Pallet Wood Bookshelf", category: "furniture", price: 8500, image: "images/bookshelf.jpg" , greenpoints: 30},
+    { name: "Upcycled Lounge Chair", category: "furniture", price: 3000, image: "images/lounge-chair.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Work Desk", category: "furniture", price: 9500, image: "images/work-desk.jpg" , greenpoints: 20},
+    { name: "Rattan Armchair", category: "furniture", price: 7000, image: "images/rattan-armchair.jpg" , greenpoints: 40},
+    { name: "Reclaimed Wood Nightstand", category: "furniture", price: 3200, image: "images/nightstand.jpg" , greenpoints: 15},
+    { name: "Bamboo Shoe Rack", category: "furniture", price: 2800, image: "images/shoe-rack.jpg" , greenpoints: 10},
+    { name: "Eco Sofa Set", category: "furniture", price: 34000, image: "images/sofa-set.jpg" , greenpoints: 70},
+    { name: "Upcycled Wooden Bench", category: "furniture", price: 4500, image: "images/wooden-bench.jpg" , greenpoints: 20},
+    { name: "Sustainable Folding Table", category: "furniture", price: 6200, image: "images/folding-table.jpg" , greenpoints: 40},
+    { name: "Hemp Fabric Bean Bag", category: "furniture", price: 3500, image: "images/bean-bag.jpg" , greenpoints: 10},
+    { name: "Organic Mattress", category: "furniture", price: 15000, image: "images/mattress.jpg" , greenpoints: 80},
+    { name: "Handwoven Hammock", category: "furniture", price: 4800, image: "images/hammock.jpg" , greenpoints: 20},
+    { name: "Bamboo Office Chair", category: "furniture", price: 5300, image: "images/office-chair.jpg" , greenpoints: 25},
+    { name: "Recycled Metal Side Table", category: "furniture", price: 4600, image: "images/side-table.jpg" , greenpoints: 14},
+    { name: "Sustainable Outdoor Bench", category: "furniture", price: 9200, image: "images/outdoor-bench.jpg" , greenpoints: 80},
+    { name: "Coconut Shell Lamp Stand", category: "furniture", price: 2600, image: "images/lamp-stand.jpg" , greenpoints: 20},
+    { name: "Handmade Jute Rug", category: "furniture", price: 3100, image: "images/jute-rug.jpg" , greenpoints: 30},
+    { name: "Wicker Swing Chair", category: "furniture", price: 8200, image: "images/swing-chair.jpg" , greenpoints: 70},
+    { name: "Reclaimed Wood Dining Set", category: "furniture", price: 28000, image: "images/dining-set.jpg" , greenpoints: 100},
+    { name: "Bamboo Wardrobe", category: "furniture", price: 13500, image: "images/wardrobe.jpg" , greenpoints: 90},
+    { name: "Recycled Glass Coffee Table", category: "furniture", price: 6200, image: "images/glass-table.jpg" , greenpoints: 40},
+    { name: "Eco-Friendly Study Table", category: "furniture", price: 7400, image: "images/study-table.jpg" , greenpoints: 40},
+    { name: "Handwoven Cane Chair", category: "furniture", price: 5500, image: "images/cane-chair.jpg" , greenpoints: 30},
+    { name: "Natural Wood Drawer Chest", category: "furniture", price: 11200, image: "images/drawer-chest.jpg" , greenpoints: 80},
+    { name: "Hemp Fabric Recliner", category: "furniture", price: 15600, image: "images/recliner.jpg" , greenpoints: 90},
+    { name: "Recycled Plastic Patio Set", category: "furniture", price: 17800, image: "images/patio-set.jpg" , greenpoints: 90},
+    { name: "Sustainable Wooden TV Stand", category: "furniture", price: 7200, image: "images/tv-stand.jpg" , greenpoints: 50},
+    { name: "Bamboo Shoe Storage Cabinet", category: "furniture", price: 5600, image: "images/shoe-cabinet.jpg" , greenpoints: 30},
+    { name: "Eco-Friendly Toddler Bed", category: "furniture", price: 13400, image: "images/toddler-bed.jpg" , greenpoints: 90},
+    { name: "Rattan Wicker Bedside Table", category: "furniture", price: 4800, image: "images/bedside-table.jpg" , greenpoints: 30},
+    { name: "Palm Wood Dresser", category: "furniture", price: 9200, image: "images/dresser.jpg" , greenpoints: 70},
+    { name: "Recycled Pallet Wood Headboard", category: "furniture", price: 10800, image: "images/headboard.jpg" , greenpoints: 90},
+    { name: "Natural Bamboo Lounge Set", category: "furniture", price: 25200, image: "images/lounge-set.jpg" , greenpoints: 90},
+    { name: "Sustainable Picnic Table", category: "furniture", price: 8500, image: "images/picnic-table.jpg" , greenpoints: 50},
+    { name: "Upcycled Wooden Bar Stools", category: "furniture", price: 4200, image: "images/bar-stools.jpg" , greenpoints: 20},
+    { name: "Handcrafted Wooden Rocking Chair", category: "furniture", price: 9700, image: "images/rocking-chair.jpg" , greenpoints: 40},
+    { name: "Wicker Storage Basket", category: "furniture", price: 1500, image: "images/storage-basket.jpg" , greenpoints: 10},
+    { name: "Sustainable Canopy Bed", category: "furniture", price: 28000, image: "images/canopy-bed.jpg" , greenpoints: 90},
+    { name: "Eco-Friendly Playhouse", category: "furniture", price: 32000, image: "images/playhouse.jpg" , greenpoints: 100},
+    { name: "Reclaimed Wood Folding Chairs", category: "furniture", price: 3800, image: "images/folding-chairs.jpg" , greenpoints: 10},
+    { name: "Bamboo Shoe Storage Bench", category: "furniture", price: 6000, image: "images/shoe-bench.jpg" , greenpoints: 40},
+    { name: "Sustainable Home Office Set", category: "furniture", price: 22000, image: "images/home-office.jpg" , greenpoints: 100},
+    { name: "Recycled Plastic Hammock Stand", category: "furniture", price: 4500, image: "images/hammock-stand.jpg" , greenpoints: 10},
+    { name: "Handwoven Outdoor Lounge Set", category: "furniture", price: 18600, image: "images/outdoor-lounge.jpg" , greenpoints: 100},
+    { name: "Eco-Friendly Kids Study Desk", category: "furniture", price: 6200, image: "images/kids-desk.jpg" , greenpoints: 30},
+    { name: "Upcycled Metal Book Rack", category: "furniture", price: 5200, image: "images/book-rack.jpg" , greenpoints: 20},
+    { name: "Sustainable Wooden Crib", category: "furniture", price: 17000, image: "images/crib.jpg" , greenpoints: 60},
+    { name: "Bamboo Shoe Storage Tower", category: "furniture", price: 7200, image: "images/shoe-tower.jpg" ,greenpoints:50}
+    ,{ name: "Recycled Paper Notebook", category: "stationery", price: 150, image: "images/notebook.jpg" , greenpoints: 25},
+    { name: "Bamboo Pen", category: "stationery", price: 50, image: "images/bamboo-pen.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Pencil Set", category: "stationery", price: 120, image: "images/pencil-set.jpg" , greenpoints: 10},
+    { name: "Biodegradable Eraser", category: "stationery", price: 30, image: "images/eraser.jpg" , greenpoints: 10},
+    { name: "Organic Fabric Pencil Case", category: "stationery", price: 300, image: "images/pencil-case.jpg" , greenpoints: 10},
+    { name: "Recycled Paper Sketchbook", category: "stationery", price: 400, image: "images/sketchbook.jpg" , greenpoints: 10},
+    { name: "Cork Board Planner", category: "stationery", price: 600, image: "images/cork-board.jpg" , greenpoints: 10},
+    { name: "Handmade Paper Sheets", category: "stationery", price: 250, image: "images/handmade-paper.jpg" , greenpoints: 10},
+    { name: "Sustainable Wood Ruler", category: "stationery", price: 80, image: "images/wooden-ruler.jpg" , greenpoints: 10},
+    { name: "Eco Refillable Markers", category: "stationery", price: 500, image: "images/markers.jpg" , greenpoints: 10},
+    { name: "Plant-Based Highlighter Set", category: "stationery", price: 350, image: "images/highlighter.jpg" , greenpoints: 10},
+    { name: "Jute File Folders", category: "stationery", price: 450, image: "images/file-folder.jpg" , greenpoints: 10},
+    { name: "Recycled Paper Sticky Notes", category: "stationery", price: 100, image: "images/sticky-notes.jpg" , greenpoints: 10},
+    { name: "Bamboo Clipboard", category: "stationery", price: 320, image: "images/clipboard.jpg" , greenpoints: 10},
+    { name: "Recyclable Ballpoint Pen", category: "stationery", price: 90, image: "images/ballpoint-pen.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Graph Paper", category: "stationery", price: 220, image: "images/graph-paper.jpg" , greenpoints: 10},
+    { name: "Solar-Powered Calculator", category: "stationery", price: 1200, image: "images/calculator.jpg" , greenpoints: 20},
+    { name: "Recycled Newspaper Pencils", category: "stationery", price: 180, image: "images/newspaper-pencil.jpg" , greenpoints: 10},
+    { name: "Plantable Seed Paper", category: "stationery", price: 550, image: "images/seed-paper.jpg" , greenpoints: 10},
+    { name: "Handmade Bamboo Desk Organizer", category: "stationery", price: 850, image: "images/desk-organizer.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Ink Cartridge", category: "stationery", price: 950, image: "images/ink-cartridge.jpg" , greenpoints: 10},
+    { name: "Wooden Geometry Set", category: "stationery", price: 700, image: "images/geometry-set.jpg" , greenpoints: 10},
+    { name: "Sustainable Planner", category: "stationery", price: 600, image: "images/planner.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Paper Tape", category: "stationery", price: 200, image: "images/paper-tape.jpg" , greenpoints: 10},
+    { name: "Bamboo Desk Lamp", category: "stationery", price: 2500, image: "images/desk-lamp.jpg" , greenpoints: 20},
+    { name: "Sustainable Business Cards", category: "stationery", price: 300, image: "images/business-cards.jpg" , greenpoints: 10},
+    { name: "Palm Leaf Notebook", category: "stationery", price: 450, image: "images/palm-leaf-notebook.jpg" , greenpoints: 10},
+    { name: "Coconut Shell Desk Pen Holder", category: "stationery", price: 400, image: "images/pen-holder.jpg" , greenpoints: 10},
+    { name: "Recycled Plastic Stapler", category: "stationery", price: 480, image: "images/stapler.jpg" , greenpoints: 10},
+    { name: "Handmade Leather Journal", category: "stationery", price: 900, image: "images/leather-journal.jpg" , greenpoints: 10},
+    { name: "Wheat Straw Paper Clips", category: "stationery", price: 120, image: "images/paper-clips.jpg" , greenpoints: 10},
+    { name: "Biodegradable Tape Dispenser", category: "stationery", price: 750, image: "images/tape-dispenser.jpg" , greenpoints: 10},
+    { name: "Sustainable Art Supplies Kit", category: "stationery", price: 1800, image: "images/art-kit.jpg" , greenpoints: 10},
+    // Add 35 more to complete 70
+    { name: "Organic Cotton T-Shirt", category: "clothing", price: 800, image: "images/cotton-tshirt.jpg" , greenpoints: 10},
+    { name: "Hemp Fabric Jeans", category: "clothing", price: 2500, image: "images/hemp-jeans.jpg" , greenpoints: 20},
+    { name: "Recycled Wool Sweater", category: "clothing", price: 3000, image: "images/wool-sweater.jpg" , greenpoints: 20},
+    { name: "Handwoven Scarf", category: "clothing", price: 1200, image: "images/handwoven-scarf.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Sneakers", category: "clothing", price: 3500, image: "images/sneakers.jpg" , greenpoints: 25},
+    { name: "Bamboo Fiber Socks", category: "clothing", price: 400, image: "images/bamboo-socks.jpg" , greenpoints: 10},
+    { name: "Recycled Plastic Sportswear", category: "clothing", price: 2700, image: "images/sportswear.jpg" , greenpoints: 20},
+    { name: "Organic Cotton Hoodie", category: "clothing", price: 3200, image: "images/hoodie.jpg" , greenpoints: 20},
+    { name: "Sustainable Activewear Set", category: "clothing", price: 4100, image: "images/activewear.jpg" , greenpoints: 20},
+    { name: "Linen Summer Dress", category: "clothing", price: 2800, image: "images/summer-dress.jpg" , greenpoints: 20},
+    { name: "Plant-Dyed Silk Shirt", category: "clothing", price: 5200, image: "images/silk-shirt.jpg" , greenpoints: 30},
+    { name: "Eco-Friendly Swimwear", category: "clothing", price: 3600, image: "images/swimwear.jpg" , greenpoints: 20},
+    { name: "Handcrafted Leather Belt", category: "clothing", price: 1800, image: "images/leather-belt.jpg" , greenpoints: 10},
+    { name: "Upcycled Wool Hat", category: "clothing", price: 1200, image: "images/wool-hat.jpg" , greenpoints: 10},
+    { name: "Biodegradable Rain Jacket", category: "clothing", price: 5800, image: "images/rain-jacket.jpg" , greenpoints: 30},
+    { name: "Hemp Fabric Blazer", category: "clothing", price: 7600, image: "images/blazer.jpg" , greenpoints: 50},
+    { name: "Bamboo Sleepwear Set", category: "clothing", price: 3300, image: "images/sleepwear.jpg" , greenpoints: 10},
+    { name: "Recycled Polyester Windbreaker", category: "clothing", price: 4500, image: "images/windbreaker.jpg" , greenpoints: 30},
+    { name: "Vegan Leather Shoes", category: "clothing", price: 6000, image: "images/vegan-shoes.jpg" , greenpoints: 40},
+    { name: "Handwoven Wool Shawl", category: "clothing", price: 2800, image: "images/wool-shawl.jpg" , greenpoints: 10},
+    { name: "Reclaimed Fabric Long Coat", category: "clothing", price: 8800, image: "images/long-coat.jpg" , greenpoints: 60},
+    { name: "Sustainable Denim Jacket", category: "clothing", price: 5300, image: "images/denim-jacket.jpg" , greenpoints: 30},
+    { name: "Organic Cotton Pajama Set", category: "clothing", price: 4200, image: "images/pajama-set.jpg" , greenpoints: 20},
+    { name: "Eco-Friendly Winter Gloves", category: "clothing", price: 1500, image: "images/winter-gloves.jpg" , greenpoints: 10},
+    { name: "Biodegradable Yoga Pants", category: "clothing", price: 2800, image: "images/yoga-pants.jpg" , greenpoints: 10},
+    { name: "Hemp Workwear Overalls", category: "clothing", price: 4800, image: "images/overalls.jpg" , greenpoints: 20},
+    { name: "Sustainable Leather Wallet", category: "clothing", price: 2200, image: "images/leather-wallet.jpg" , greenpoints: 10},
+    { name: "Natural Wool Beanie", category: "clothing", price: 1600, image: "images/beanie.jpg" , greenpoints: 10},
+    { name: "Bamboo Silk Dress Shirt", category: "clothing", price: 6800, image: "images/dress-shirt.jpg" , greenpoints: 40},
+    { name: "Handwoven Cotton Sarong", category: "clothing", price: 2500, image: "images/cotton-sarong.jpg" , greenpoints: 10},
+    { name: "Vegan Leather Handbag", category: "clothing", price: 7500, image: "images/vegan-handbag.jpg" , greenpoints: 50},
+    { name: "Eco-Friendly Slippers", category: "clothing", price: 1700, image: "images/slippers.jpg" , greenpoints: 10},
+    { name: "Sustainable Puffer Jacket", category: "clothing", price: 9200, image: "images/puffer-jacket.jpg" , greenpoints: 60},
+    { name: "Upcycled Fabric Tote Bag", category: "clothing", price: 1400, image: "images/tote-bag.jpg" , greenpoints: 10},
+    { name: "Organic Cotton Beanie", category: "clothing", price: 1100, image: "images/cotton-beanie.jpg" , greenpoints: 10},
+    { name: "Handmade Wool Socks", category: "clothing", price: 1900, image: "images/wool-socks.jpg" , greenpoints: 10},
+    { name: "Sustainable Running Shoes", category: "clothing", price: 6700, image: "images/running-shoes.jpg" , greenpoints: 40},
+    { name: "Hemp Cargo Pants", category: "clothing", price: 3900, image: "images/cargo-pants.jpg" , greenpoints: 10},
+    { name: "Natural Fiber Baby Onesie", category: "clothing", price: 2100, image: "images/baby-onesie.jpg" , greenpoints: 10},
+    { name: "Sustainable Boho Maxi Dress", category: "clothing", price: 7800, image: "images/maxi-dress.jpg" , greenpoints: 10},
+    { name: "Recycled Fabric Cardigan", category: "clothing", price: 4500, image: "images/cardigan.jpg" , greenpoints: 10},
+    { name: "Organic Wool Mittens", category: "clothing", price: 1300, image: "images/mittens.jpg" , greenpoints: 10},
+    { name: "Reclaimed Cotton Denim Shorts", category: "clothing", price: 3400, image: "images/denim-shorts.jpg" , greenpoints: 10},
+    { name: "Vegan Suede Loafers", category: "clothing", price: 7200, image: "images/suede-loafers.jpg" , greenpoints: 50},
+    { name: "Bamboo Fabric Leggings", category: "clothing", price: 3200, image: "images/leggings.jpg" , greenpoints: 20},
+    { name: "Hemp Fabric Trousers", category: "clothing", price: 4300, image: "images/trousers.jpg" , greenpoints: 30},
+    { name: "Natural Dyed Linen Shirt", category: "clothing", price: 4600, image: "images/linen-shirt.jpg" , greenpoints: 30},
+    { name: "Eco-Friendly Baseball Cap", category: "clothing", price: 1200, image: "images/baseball-cap.jpg" , greenpoints: 10},
+    { name: "Sustainable Faux Fur Jacket", category: "clothing", price: 9500, image: "images/faux-fur.jpg" , greenpoints: 80},
+    { name: "Upcycled Canvas Messenger Bag", category: "clothing", price: 2700, image: "images/messenger-bag.jpg" , greenpoints: 20},
+    { name: "Handcrafted Wooden Sunglasses", category: "clothing", price: 5500, image: "images/wooden-sunglasses.jpg" , greenpoints: 40},
+    { name: "Eco-Friendly Lightweight Raincoat", category: "clothing", price: 4900, image: "images/raincoat.jpg" , greenpoints: 30},
+    { name: "Vegan Suede Backpack", category: "clothing", price: 8800, image: "images/backpack.jpg" , greenpoints: 70},
+    { name: "Bamboo Woven Sandals", category: "clothing", price: 3400, image: "images/sandals.jpg" , greenpoints: 20},
+    { name: "Organic Wool Blend Suit", category: "clothing", price: 13500, image: "images/wool-suit.jpg" , greenpoints: 90},
+    { name: "Hemp Fashion Blouse", category: "clothing", price: 5400, image: "images/fashion-blouse.jpg" , greenpoints: 30},
+        { name: "Bamboo Cutting Board", category: "kitchenware", price: 1200, image: "images/bamboo-cutting-board.jpg" , greenpoints: 10},
+        { name: "Recycled Glass Bowls Set", category: "kitchenware", price: 2500, image: "images/glass-bowls.jpg" , greenpoints: 10},
+        { name: "Eco-Friendly Wooden Utensil Set", category: "kitchenware", price: 900, image: "images/wooden-utensils.jpg" , greenpoints: 10},
+        { name: "Ceramic Dinner Plate Set", category: "kitchenware", price: 4500, image: "images/ceramic-plates.jpg" , greenpoints: 10},
+        { name: "Handmade Clay Mug Set", category: "kitchenware", price: 2200, image: "images/clay-mug.jpg" , greenpoints: 10},
+        { name: "Stainless Steel Reusable Straws", category: "kitchenware", price: 800, image: "images/steel-straws.jpg" , greenpoints: 10},
+        { name: "Organic Cotton Dish Towels", category: "kitchenware", price: 600, image: "images/dish-towels.jpg" , greenpoints: 10},
+        { name: "Sustainable Spice Jar Set", category: "kitchenware", price: 1300, image: "images/spice-jars.jpg" , greenpoints: 10},
+        { name: "Eco-Friendly Food Storage Containers", category: "kitchenware", price: 3200, image: "images/storage-containers.jpg" , greenpoints: 10},
+        { name: "Biodegradable Dish Sponge", category: "kitchenware", price: 300, image: "images/dish-sponge.jpg" , greenpoints: 10},
+        { name: "Handcrafted Clay Cooking Pot", category: "kitchenware", price: 5400, image: "images/clay-pot.jpg" , greenpoints: 40},
+        { name: "Bamboo Fiber Lunch Box", category: "kitchenware", price: 1800, image: "images/lunch-box.jpg" , greenpoints: 10},
+        { name: "Reusable Silicone Food Wrap", category: "kitchenware", price: 1100, image: "images/food-wrap.jpg" , greenpoints: 10},
+        { name: "Compostable Coffee Filters", category: "kitchenware", price: 500, image: "images/coffee-filters.jpg" , greenpoints: 10},
+        { name: "Reclaimed Wood Serving Tray", category: "kitchenware", price: 3400, image: "images/serving-tray.jpg" , greenpoints: 10},
+        { name: "Handwoven Placemats Set", category: "kitchenware", price: 1500, image: "images/placemats.jpg" , greenpoints: 10},
+        { name: "Recycled Glass Water Pitcher", category: "kitchenware", price: 2800, image: "images/water-pitcher.jpg" , greenpoints: 10},
+        { name: "Stainless Steel Compost Bin", category: "kitchenware", price: 3600, image: "images/compost-bin.jpg" , greenpoints: 10},
+        { name: "Coconut Shell Bowl Set", category: "kitchenware", price: 2100, image: "images/coconut-bowl.jpg" , greenpoints: 10},
+        { name: "Handmade Ceramic Tea Pot", category: "kitchenware", price: 4200, image: "images/tea-pot.jpg" , greenpoints: 30},
+        { name: "Eco-Friendly Wooden Rolling Pin", category: "kitchenware", price: 1700, image: "images/rolling-pin.jpg" , greenpoints: 10},
+        { name: "Recycled Plastic Measuring Cups", category: "kitchenware", price: 1400, image: "images/measuring-cups.jpg" , greenpoints: 10},
+        { name: "Bamboo Chopsticks Set", category: "kitchenware", price: 900, image: "images/chopsticks.jpg" , greenpoints: 10},
+        { name: "Upcycled Fabric Apron", category: "kitchenware", price: 2000, image: "images/apron.jpg" , greenpoints: 10},
+        { name: "Reusable Coffee Cup", category: "kitchenware", price: 2400, image: "images/reusable-coffee-cup.jpg" , greenpoints: 10},
+        { name: "Glass Meal Prep Containers", category: "kitchenware", price: 3800, image: "images/meal-prep.jpg" , greenpoints: 20},
+        { name: "Eco-Friendly Paper Napkins", category: "kitchenware", price: 700, image: "images/napkins.jpg" , greenpoints: 10},
+        { name: "Stainless Steel Ice Cube Tray", category: "kitchenware", price: 1900, image: "images/ice-cube-tray.jpg" , greenpoints: 10},
+        { name: "Palm Leaf Disposable Plates", category: "kitchenware", price: 1600, image: "images/leaf-plates.jpg" , greenpoints: 10},
+        { name: "Biodegradable Food Waste Bags", category: "kitchenware", price: 1200, image: "images/food-waste-bags.jpg" , greenpoints: 10},{ name: "Organic Cotton Bed Sheets", category: "home-essentials", price: 4500, image: "images/bed-sheets.jpg" , greenpoints: 10},
+        { name: "Eco-Friendly Laundry Detergent", category: "home-essentials", price: 1200, image: "images/laundry-detergent.jpg" , greenpoints: 10},
+        { name: "Sustainable Wooden Hangers", category: "home-essentials", price: 1500, image: "images/hangers.jpg" , greenpoints: 10},
+        { name: "Bamboo Floor Mat", category: "home-essentials", price: 2800, image: "images/floor-mat.jpg" , greenpoints: 10},
+        { name: "Handmade Clay Flower Vase", category: "home-essentials", price: 3500, image: "images/flower-vase.jpg" , greenpoints: 30},
+        { name: "Upcycled Cotton Cushion Covers", category: "home-essentials", price: 2200, image: "images/cushion-covers.jpg" , greenpoints: 10},
+        { name: "Bamboo Air Purifier", category: "home-essentials", price: 4200, image: "images/air-purifier.jpg" , greenpoints: 10},
+        { name: "Hemp Fabric Shower Curtain", category: "home-essentials", price: 3300, image: "images/shower-curtain.jpg" , greenpoints: 20},
+        { name: "Biodegradable Trash Bags", category: "home-essentials", price: 900, image: "images/trash-bags.jpg" , greenpoints: 10},
+        { name: "Sustainable Wall Hanging Art", category: "home-essentials", price: 4100, image: "images/wall-art.jpg" , greenpoints: 10},
+        { name: "Natural Wood Storage Baskets", category: "home-essentials", price: 3800, image: "images/storage-baskets.jpg" , greenpoints: 20},
+        { name: "Recycled Plastic Doormat", category: "home-essentials", price: 2000, image: "images/doormat.jpg" , greenpoints: 10},
+        { name: "Eco-Friendly Pillow Set", category: "home-essentials", price: 5400, image: "images/pillow-set.jpg" , greenpoints: 30},
+        { name: "Bamboo Fiber Curtains", category: "home-essentials", price: 4600, image: "images/curtains.jpg" , greenpoints: 20},
+        { name: "Organic Scented Candles", category: "home-essentials", price: 2500, image: "images/scented-candles.jpg" , greenpoints: 20},
+        { name: "Solar-Powered Table Lamp", category: "home-essentials", price: 4800, image: "images/solar-lamp.jpg" , greenpoints: 30},
+        { name: "Handwoven Wool Rugs", category: "home-essentials", price: 7600, image: "images/wool-rugs.jpg" , greenpoints: 40},
+        { name: "Eco-Friendly Mosquito Repellent", category: "home-essentials", price: 1200, image: "images/mosquito-repellent.jpg" , greenpoints: 10},
+        { name: "Upcycled Glass Vase", category: "home-essentials", price: 2600, image: "images/glass-vase.jpg" , greenpoints: 20},
+        { name: "Organic Wool Blanket", category: "home-essentials", price: 6700, image: "images/wool-blanket.jpg" , greenpoints: 50},
+        { name: "Recycled Plastic Storage Boxes", category: "home-essentials", price: 3400, image: "images/storage-boxes.jpg", greenpoints:20 }
+        // ... Add 50 more home essential items
+        // ... Add 40 more kitchenware items,
+
+        ];
+        function displayProducts(filter = "") {
+            let container = document.getElementById("product-container");
+            container.innerHTML = "";
+
+            let filteredProducts = products.filter(p => p.name.toLowerCase().includes(filter) || p.category.includes(filter));
+
+            filteredProducts.forEach(product => {
+                container.innerHTML += `
+                    <div class="product-card">
+                        <h3>${product.name}</h3>
+                        <p>Price: ₹${product.price}</p>
+                        <button onclick="addToCart('${product.name}', ${product.price})">🛒 Add to Cart</button>
+                        <button onclick="addToWishlist('${product.name}')">💖 Wishlist</button>
+                    </div>
+                `;
+            });
+        }
+
+        function addToWishlist(productName) {
+            let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+            if (!wishlist.includes(productName)) {
+                wishlist.push(productName);
+                localStorage.setItem("wishlist", JSON.stringify(wishlist));
+                displayWishlist();
+            }
+        }
+
+        function showWishlist() {
+            document.getElementById("home-page").classList.add("hidden");
+            document.getElementById("wishlist-page").classList.remove("hidden");
+            displayWishlist();
+        }
+
+        function displayWishlist() {
+            let wishlistContainer = document.getElementById("wishlist-container");
+            let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+            wishlistContainer.innerHTML = wishlist.length ? 
+                wishlist.map(item => `<div class="wishlist-item"><p>${item}</p><button onclick="removeWishlistItem('${item}')">🗑️ Remove</button></div>`).join("") :
+                "<p class='wishlist-empty'>I feel you are helping the nature.</p>";
+        }
+
+        function removeWishlistItem(item) {
+            let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+            wishlist = wishlist.filter(product => product !== item);
+            localStorage.setItem("wishlist", JSON.stringify(wishlist));
+            displayWishlist();
+        }
+
+        function confirmOrder(event) {
+            event.preventDefault();
+            alert("✅ Order Confirmed! A step towards better earth :)");
+            localStorage.removeItem("cart");
+            location.reload();
+        }
+    </script>
+    <div id="toast" class="hidden">Item added successfully! ✅</div>
+
+    <script>
+        function showToast(message) {
+        let toast = document.getElementById("toast");
+        toast.innerText = message;
+        toast.classList.add("show-toast");
+        setTimeout(() => {
+            toast.classList.remove("show-toast");
+        greenpoints: 10}, 2000);
+    }
+    function displayProducts() {
+    let container = document.getElementById("product-container");
+    container.innerHTML = "";
+
+    products.forEach(product => {
+        let rentPrice = Math.round(product.price * 0.93); // 7% less
+
+        container.innerHTML += `
+            <div class="product-card">
+                <img src="${product.image}" alt="${product.name}">
+                <h3>${product.name}</h3>
+                <p>Price: ₹${product.price}</p>
+                <p>Green Points: 🌱 ${product.greenPoints}</p>
+                <p>Rent Price: ₹${rentPrice} (7% off)</p>
+                <button onclick="addToCart('${product.name}', ${product.price})">🛍️ Buy Now</button>
+                <button onclick="addToWishlist('${product.name}')">💖 Wishlist</button>
+                <button onclick="rentProduct('${product.name}', ${rentPrice})">🔄 Rent</button>
+            </div>
+        `;
+    });
+}
+function rentProduct(productName, rentPrice) {
+    let rentedItems = JSON.parse(localStorage.getItem("rentedItems")) || [];
+
+    let rentedProduct = {
+        name: productName,
+        price: rentPrice,
+        status: "Rented"
+    };
+
+    rentedItems.push(rentedProduct);
+    localStorage.setItem("rentedItems", JSON.stringify(rentedItems));
+
+    alert(`✅ You have rented ${productName} for ₹${rentPrice}`);
+}
+function goBack() {
+    document.getElementById("wishlist-page").classList.add("hidden");
+    document.getElementById("checkout-page").classList.add("hidden");
+    document.getElementById("home-page").classList.remove("hidden");
+
+    let rentedItems = JSON.parse(localStorage.getItem("rentedItems")) || [];
+
+    if (rentedItems.length > 0) {
+        alert("📦 You have rented items. Return when done.");
+    }
+}
+if (rentedItems.some(item => item.name === product.name)) {
+    container.innerHTML += `
+        <button onclick="returnProduct('${product.name}')">🔁 Return</button>
+    `;
+}
+function returnProduct(productName) {
+    let rentedItems = JSON.parse(localStorage.getItem("rentedItems")) || [];
+    rentedItems = rentedItems.filter(item => item.name !== productName);
+    localStorage.setItem("rentedItems", JSON.stringify(rentedItems));
+
+    alert(`✅ You have returned ${productName}. Thanks for using Prithvimaa!`);
+}
+
+
+        function searchProducts(query) {
+            let container = document.getElementById("product-container");
+            container.innerHTML = "";
+    
+            let filteredProducts;
+    
+            if (query.length < 2) {
+                filteredProducts = products; // Show all products if less than 2 letters
+            } else {
+                filteredProducts = products.filter(p => 
+                    p.name.toLowerCase().includes(query) || 
+                    p.category.toLowerCase().includes(query)
+                );
+            }
+    
+            filteredProducts.forEach(product => {
+                container.innerHTML += `
+                    <div class="product-card">
+                        <img src="${product.image}" alt="${product.name}">
+                        <h3>${product.name}</h3>
+                        <p>Price: ₹${product.price}</p>
+                        <button onclick="addToWishlist('${product.name}')">💖 Wishlist</button>
+                        <button onclick="buyNow('${product.name}')">🛍️ Buy Now</button>
+                    </div>
+                `;
+            });
+        }
+    </script>
+    <body>
+        <!-- DIY Icon -->
+<div id="diy-icon" onclick="toggleDiyPopup()">🛠️ DIY Projects</div>
+
+<!-- DIY Popup -->
+<div id="diy-popup" class="hidden">
+    <h2>DIY Sustainability Projects</h2>
+    <ul id="diy-list">
+        <li>♻️ Create eco-friendly plant pots from old bottles</li>
+        <li>🌱 Build a compost bin at home</li>
+        <li>🎨 Make recycled paper notebooks</li>
+        <li>🕯️ DIY candle making with natural wax</li>
+        <li>👜 Upcycle old clothes into shopping bags</li>
+    </ul>
+    <button onclick="closeDiyPopup()">Close</button>
+</div>
+
+<body>
+
+    
+    <!-- Rent Icon -->
+<div id="rent-icon" onclick="toggleRentList()">🛒 Rent Items (<span id="rent-count">0</span>)</div>
+
+<!-- Rent Items Popup -->
+<div id="rent-list" class="hidden">
+    <h2>Rented Items</h2>
+    <ul id="rent-items"></ul>
+    <button onclick="closeRentList()">Close</button>
+</div>
+
+
+    <!-- Login Page -->
+    <div id="login-page" class="login-container">
+        <div class="login-box">
+            <h1>🌱 Welcome to Prithvimaa</h1>
+            <form onsubmit="login(event)">
+                <input type="text" id="login-name" placeholder="Full Name" required>
+                <input type="tel" id="login-phone" placeholder="Phone Number" required>
+                <input type="text" id="login-address" placeholder="Address" required>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Page -->
+    <div id="home-page" class="hidden">
+        <div id="user-info"></div>
+        <div class="top-bar">
+            <button onclick="showWishlist()">💖 Wishlist</button>
+            <input type="text" id="search-box" placeholder="Search items..." onkeyup="searchProducts(this.value.toLowerCase())"></div>
+            <div class="budget-container">
+                <input type="number" id="budgetInput" placeholder="Enter your budget (₹)">
+                <button onclick="fetchBudgetProducts()">💰 Find Best Products</button>
+            </div>
+            
+        
+            <div id="budget-product-container" class="product-container"></div>
+        <div id="product-container" class="product-container"></div>
+    </div>
+
+ 
+ 
+<!-- Wishlist Page -->
+<div id="wishlist-page" class="hidden">
+    <h1>💖 Your Wishlist</h1>
+    <div id="wishlist-container"></div>
+    <button onclick="goBack()">🔙 Go Back</button>
+</div>
+
+<script>
+    function displayWishlist() {
+        let wishlistContainer = document.getElementById("wishlist-container");
+        let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+        wishlistContainer.innerHTML = wishlist.length
+            ? wishlist
+                .map(
+                    item => `<div class="wishlist-item">
+                                <p>${item}</p>
+                                <button onclick="removeWishlistItem('${item}')">🗑️ Remove</button>
+                                <button onclick="buyNow('${item}')">🛍️ Buy Now</button>
+                                <button onclick="confirmPurchase('${item}')">✅ Confirm Purchase</button>
+                             </div>`
+                )
+                .join("")
+            : "<p class='wishlist-empty'>I feel you are helping nature. 🌿</p>";
+    }
+
+    function buyNow(item) {
+        localStorage.setItem("checkoutItem", JSON.stringify(item));
+        document.getElementById("wishlist-page").classList.add("hidden");
+        document.getElementById("checkout-page").classList.remove("hidden");
+        displayCheckout();
+    }
+
+    function confirmPurchase(item) {
+        let deliveryDays = Math.floor(Math.random() * 10) + 1; // Random 1-10 days
+        alert(`✅ Order Confirmed! Your ${item} will be delivered in ${deliveryDays} days.`);
+        alert("Thanks for saving me ~ Prithvimaa :)");
+        localStorage.removeItem("wishlist"); // Clear wishlist after order
+        goBack(); // Redirect to homepage
+    }
+
+    function goBack() {
+        document.getElementById("wishlist-page").classList.add("hidden");
+        document.getElementById("checkout-page").classList.add("hidden");
+        document.getElementById("home-page").classList.remove("hidden");
+    }
+
+    document.addEventListener("DOMContentLoaded", displayWishlist);
+</script>
+  <!-- Rent Icon -->
+  <div id="rent-icon" class="hidden" onclick="toggleRentList()">🛒 Rent Items (<span id="rent-count">0</span>)</div>
+
+  <!-- DIY Icon -->
+  <div id="diy-icon" class="hidden" onclick="toggleDiyPopup()">🛠️ DIY Projects</div>
+  
+  <!-- Rent Items Popup -->
+  <div id="rent-list" class="hidden">
+      <h2>Rented Items</h2>
+      <ul id="rent-items"></ul>
+      <button onclick="closeRentList()">Close</button>
+  </div>
+  
+  <!-- DIY Popup -->
+  <div id="diy-popup" class="hidden">
+      <h2>DIY Sustainability Projects</h2>
+      <ul id="diy-list">
+          <li>♻️ Create eco-friendly plant pots from old bottles</li>
+          <li>🌱 Build a compost bin at home</li>
+          <li>🎨 Make recycled paper notebooks</li>
+          <li>🕯️ DIY candle making with natural wax</li>
+          <li>👜 Upcycle old clothes into shopping bags</li>
+      </ul>
+      <button onclick="closeDiyPopup()">Close</button>
+  </div>
+  <!-- Rent Icon -->
+  <div id="rent-icon" class="hidden" onclick="toggleRentList()">🛒 Rent Items (<span id="rent-count">0</span>)</div>
+  
+  <!-- Rent Items Popup -->
+  <div id="rent-list" class="hidden">
+      <h2>Rented Items</h2>
+      <ul id="rent-items"></ul>
+      <button onclick="closeRentList()">Close</button>
+  </div>
+  
+   <!-- Checkout Page -->
+<div id="checkout-page" class="hidden">
+    <h1>🛍️ Checkout</h1>
+    <div id="checkout-container"></div>
+    <button onclick="confirmOrder()">✅ Place Order</button>
+    <button onclick="goBack()">🔙 Go Back</button>
+</div>
+
+<script>
+    function displayCheckout() {
+        let checkoutContainer = document.getElementById("checkout-container");
+        let item = JSON.parse(localStorage.getItem("checkoutItem"));
+
+        if (!item) {
+            checkoutContainer.innerHTML = "<p>No item selected for checkout.</p>";
+            return;
+        }
+
+        let deliveryDays = Math.floor(Math.random() * 10) + 1; // Random delivery days
+
+        checkoutContainer.innerHTML = `
+            <div class="checkout-item">
+                <p><strong>Product:</strong> ${item}</p>
+                <p>📦 Estimated Delivery: ${deliveryDays} days</p>
+            </div>
+        `;
+    }
+
+    function confirmOrder() {
+        alert("✅ Order Confirmed! A step towards a better earth.");
+        alert("Thanks for saving me ~ Prithvimaa :)");
+        localStorage.removeItem("checkoutItem");
+        goBack(); // Redirect to homepage
+    }
+
+    document.addEventListener("DOMContentLoaded", displayCheckout);
+</script>
+<script>
+    function displayProducts() {
+        let container = document.getElementById("product-container");
+        container.innerHTML = "";
+
+        let products = [{ name: "Bamboo Chair", category: "furniture",greenPoints:10, price: 1500 , greenpoints: 10},
+            { name: "Recycled Wood Desk", category: "furniture", price: 5000 , greenpoints: 30},
+            { name: "Organic Cotton T-Shirt", category: "clothing", price: 800 , greenpoints: 10},
+    { name: "Handmade Wooden Stool", category: "furniture", price: 1200, image: "images/wooden-stool.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Dining Table", category: "furniture", price: 12000, image: "images/dining-table.jpg" , greenpoints: 90},
+    { name: "Organic Cotton Sofa", category: "furniture", price: 25000, image: "images/cotton-sofa.jpg" , greenpoints: 100},
+    { name: "Recycled Plastic Chair", category: "furniture", price: 2200, image: "images/plastic-chair.jpg" , greenpoints: 30},
+    { name: "Cork Coffee Table", category: "furniture", price: 5000, image: "images/cork-table.jpg" , greenpoints: 50},
+    { name: "Sustainable Bed Frame", category: "furniture", price: 18000, image: "images/bed-frame.jpg" , greenpoints: 20},
+    { name: "Pallet Wood Bookshelf", category: "furniture", price: 8500, image: "images/bookshelf.jpg" , greenpoints: 30},
+    { name: "Upcycled Lounge Chair", category: "furniture", price: 3000, image: "images/lounge-chair.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Work Desk", category: "furniture", price: 9500, image: "images/work-desk.jpg" , greenpoints: 20},
+    { name: "Rattan Armchair", category: "furniture", price: 7000, image: "images/rattan-armchair.jpg" , greenpoints: 40},
+    { name: "Reclaimed Wood Nightstand", category: "furniture", price: 3200, image: "images/nightstand.jpg" , greenpoints: 15},
+    { name: "Bamboo Shoe Rack", category: "furniture", price: 2800, image: "images/shoe-rack.jpg" , greenpoints: 10},
+    { name: "Eco Sofa Set", category: "furniture", price: 34000, image: "images/sofa-set.jpg" , greenpoints: 70},
+    { name: "Upcycled Wooden Bench", category: "furniture", price: 4500, image: "images/wooden-bench.jpg" , greenpoints: 20},
+    { name: "Sustainable Folding Table", category: "furniture", price: 6200, image: "images/folding-table.jpg" , greenpoints: 40},
+    { name: "Hemp Fabric Bean Bag", category: "furniture", price: 3500, image: "images/bean-bag.jpg" , greenpoints: 10},
+    { name: "Organic Mattress", category: "furniture", price: 15000, image: "images/mattress.jpg" , greenpoints: 80},
+    { name: "Handwoven Hammock", category: "furniture", price: 4800, image: "images/hammock.jpg" , greenpoints: 20},
+    { name: "Bamboo Office Chair", category: "furniture", price: 5300, image: "images/office-chair.jpg" , greenpoints: 25},
+    { name: "Recycled Metal Side Table", category: "furniture", price: 4600, image: "images/side-table.jpg" , greenpoints: 14},
+    { name: "Sustainable Outdoor Bench", category: "furniture", price: 9200, image: "images/outdoor-bench.jpg" , greenpoints: 80},
+    { name: "Coconut Shell Lamp Stand", category: "furniture", price: 2600, image: "images/lamp-stand.jpg" , greenpoints: 20},
+    { name: "Handmade Jute Rug", category: "furniture", price: 3100, image: "images/jute-rug.jpg" , greenpoints: 30},
+    { name: "Wicker Swing Chair", category: "furniture", price: 8200, image: "images/swing-chair.jpg" , greenpoints: 70},
+    { name: "Reclaimed Wood Dining Set", category: "furniture", price: 28000, image: "images/dining-set.jpg" , greenpoints: 100},
+    { name: "Bamboo Wardrobe", category: "furniture", price: 13500, image: "images/wardrobe.jpg" , greenpoints: 90},
+    { name: "Recycled Glass Coffee Table", category: "furniture", price: 6200, image: "images/glass-table.jpg" , greenpoints: 40},
+    { name: "Eco-Friendly Study Table", category: "furniture", price: 7400, image: "images/study-table.jpg" , greenpoints: 40},
+    { name: "Handwoven Cane Chair", category: "furniture", price: 5500, image: "images/cane-chair.jpg" , greenpoints: 30},
+    { name: "Natural Wood Drawer Chest", category: "furniture", price: 11200, image: "images/drawer-chest.jpg" , greenpoints: 80},
+    { name: "Hemp Fabric Recliner", category: "furniture", price: 15600, image: "images/recliner.jpg" , greenpoints: 90},
+    { name: "Recycled Plastic Patio Set", category: "furniture", price: 17800, image: "images/patio-set.jpg" , greenpoints: 90},
+    { name: "Sustainable Wooden TV Stand", category: "furniture", price: 7200, image: "images/tv-stand.jpg" , greenpoints: 50},
+    { name: "Bamboo Shoe Storage Cabinet", category: "furniture", price: 5600, image: "images/shoe-cabinet.jpg" , greenpoints: 30},
+    { name: "Eco-Friendly Toddler Bed", category: "furniture", price: 13400, image: "images/toddler-bed.jpg" , greenpoints: 90},
+    { name: "Rattan Wicker Bedside Table", category: "furniture", price: 4800, image: "images/bedside-table.jpg" , greenpoints: 30},
+    { name: "Palm Wood Dresser", category: "furniture", price: 9200, image: "images/dresser.jpg" , greenpoints: 70},
+    { name: "Recycled Pallet Wood Headboard", category: "furniture", price: 10800, image: "images/headboard.jpg" , greenpoints: 90},
+    { name: "Natural Bamboo Lounge Set", category: "furniture", price: 25200, image: "images/lounge-set.jpg" , greenpoints: 90},
+    { name: "Sustainable Picnic Table", category: "furniture", price: 8500, image: "images/picnic-table.jpg" , greenpoints: 50},
+    { name: "Upcycled Wooden Bar Stools", category: "furniture", price: 4200, image: "images/bar-stools.jpg" , greenpoints: 20},
+    { name: "Handcrafted Wooden Rocking Chair", category: "furniture", price: 9700, image: "images/rocking-chair.jpg" , greenpoints: 40},
+    { name: "Wicker Storage Basket", category: "furniture", price: 1500, image: "images/storage-basket.jpg" , greenpoints: 10},
+    { name: "Sustainable Canopy Bed", category: "furniture", price: 28000, image: "images/canopy-bed.jpg" , greenpoints: 90},
+    { name: "Eco-Friendly Playhouse", category: "furniture", price: 32000, image: "images/playhouse.jpg" , greenpoints: 100},
+    { name: "Reclaimed Wood Folding Chairs", category: "furniture", price: 3800, image: "images/folding-chairs.jpg" , greenpoints: 10},
+    { name: "Bamboo Shoe Storage Bench", category: "furniture", price: 6000, image: "images/shoe-bench.jpg" , greenpoints: 40},
+    { name: "Sustainable Home Office Set", category: "furniture", price: 22000, image: "images/home-office.jpg" , greenpoints: 100},
+    { name: "Recycled Plastic Hammock Stand", category: "furniture", price: 4500, image: "images/hammock-stand.jpg" , greenpoints: 10},
+    { name: "Handwoven Outdoor Lounge Set", category: "furniture", price: 18600, image: "images/outdoor-lounge.jpg" , greenpoints: 100},
+    { name: "Eco-Friendly Kids Study Desk", category: "furniture", price: 6200, image: "images/kids-desk.jpg" , greenpoints: 30},
+    { name: "Upcycled Metal Book Rack", category: "furniture", price: 5200, image: "images/book-rack.jpg" , greenpoints: 20},
+    { name: "Sustainable Wooden Crib", category: "furniture", price: 17000, image: "images/crib.jpg" , greenpoints: 60},
+    { name: "Bamboo Shoe Storage Tower", category: "furniture", price: 7200, image: "images/shoe-tower.jpg",greenpoints:50 }
+    ,{ name: "Recycled Paper Notebook", category: "stationery", price: 150, image: "images/notebook.jpg" , greenpoints: 25},
+    { name: "Bamboo Pen", category: "stationery", price: 50, image: "images/bamboo-pen.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Pencil Set", category: "stationery", price: 120, image: "images/pencil-set.jpg" , greenpoints: 10},
+    { name: "Biodegradable Eraser", category: "stationery", price: 30, image: "images/eraser.jpg" , greenpoints: 10},
+    { name: "Organic Fabric Pencil Case", category: "stationery", price: 300, image: "images/pencil-case.jpg" , greenpoints: 10},
+    { name: "Recycled Paper Sketchbook", category: "stationery", price: 400, image: "images/sketchbook.jpg" , greenpoints: 10},
+    { name: "Cork Board Planner", category: "stationery", price: 600, image: "images/cork-board.jpg" , greenpoints: 10},
+    { name: "Handmade Paper Sheets", category: "stationery", price: 250, image: "images/handmade-paper.jpg" , greenpoints: 10},
+    { name: "Sustainable Wood Ruler", category: "stationery", price: 80, image: "images/wooden-ruler.jpg" , greenpoints: 10},
+    { name: "Eco Refillable Markers", category: "stationery", price: 500, image: "images/markers.jpg" , greenpoints: 10},
+    { name: "Plant-Based Highlighter Set", category: "stationery", price: 350, image: "images/highlighter.jpg" , greenpoints: 10},
+    { name: "Jute File Folders", category: "stationery", price: 450, image: "images/file-folder.jpg" , greenpoints: 10},
+    { name: "Recycled Paper Sticky Notes", category: "stationery", price: 100, image: "images/sticky-notes.jpg" , greenpoints: 10},
+    { name: "Bamboo Clipboard", category: "stationery", price: 320, image: "images/clipboard.jpg" , greenpoints: 10},
+    { name: "Recyclable Ballpoint Pen", category: "stationery", price: 90, image: "images/ballpoint-pen.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Graph Paper", category: "stationery", price: 220, image: "images/graph-paper.jpg" , greenpoints: 10},
+    { name: "Solar-Powered Calculator", category: "stationery", price: 1200, image: "images/calculator.jpg" , greenpoints: 20},
+    { name: "Recycled Newspaper Pencils", category: "stationery", price: 180, image: "images/newspaper-pencil.jpg" , greenpoints: 10},
+    { name: "Plantable Seed Paper", category: "stationery", price: 550, image: "images/seed-paper.jpg" , greenpoints: 10},
+    { name: "Handmade Bamboo Desk Organizer", category: "stationery", price: 850, image: "images/desk-organizer.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Ink Cartridge", category: "stationery", price: 950, image: "images/ink-cartridge.jpg" , greenpoints: 10},
+    { name: "Wooden Geometry Set", category: "stationery", price: 700, image: "images/geometry-set.jpg" , greenpoints: 10},
+    { name: "Sustainable Planner", category: "stationery", price: 600, image: "images/planner.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Paper Tape", category: "stationery", price: 200, image: "images/paper-tape.jpg" , greenpoints: 10},
+    { name: "Bamboo Desk Lamp", category: "stationery", price: 2500, image: "images/desk-lamp.jpg" , greenpoints: 10},
+    { name: "Sustainable Business Cards", category: "stationery", price: 300, image: "images/business-cards.jpg" , greenpoints: 20},
+    { name: "Palm Leaf Notebook", category: "stationery", price: 450, image: "images/palm-leaf-notebook.jpg" , greenpoints: 10},
+    { name: "Coconut Shell Desk Pen Holder", category: "stationery", price: 400, image: "images/pen-holder.jpg" , greenpoints: 10},
+    { name: "Recycled Plastic Stapler", category: "stationery", price: 480, image: "images/stapler.jpg" , greenpoints: 10},
+    { name: "Handmade Leather Journal", category: "stationery", price: 900, image: "images/leather-journal.jpg" , greenpoints: 10},
+    { name: "Wheat Straw Paper Clips", category: "stationery", price: 120, image: "images/paper-clips.jpg" , greenpoints: 10},
+    { name: "Biodegradable Tape Dispenser", category: "stationery", price: 750, image: "images/tape-dispenser.jpg" , greenpoints: 10},
+    { name: "Sustainable Art Supplies Kit", category: "stationery", price: 1800, image: "images/art-kit.jpg" , greenpoints: 10},
+    // Add 35 more to complete 70
+    { name: "Organic Cotton T-Shirt", category: "clothing", price: 800, image: "images/cotton-tshirt.jpg" , greenpoints: 10},
+    { name: "Hemp Fabric Jeans", category: "clothing", price: 2500, image: "images/hemp-jeans.jpg" , greenpoints: 10},
+    { name: "Recycled Wool Sweater", category: "clothing", price: 3000, image: "images/wool-sweater.jpg" , greenpoints: 20},
+    { name: "Handwoven Scarf", category: "clothing", price: 1200, image: "images/handwoven-scarf.jpg" , greenpoints: 20},
+    { name: "Eco-Friendly Sneakers", category: "clothing", price: 3500, image: "images/sneakers.jpg" , greenpoints: 10},
+    { name: "Bamboo Fiber Socks", category: "clothing", price: 400, image: "images/bamboo-socks.jpg" , greenpoints: 25},
+    { name: "Recycled Plastic Sportswear", category: "clothing", price: 2700, image: "images/sportswear.jpg" , greenpoints: 10},
+    { name: "Organic Cotton Hoodie", category: "clothing", price: 3200, image: "images/hoodie.jpg" , greenpoints: 20},
+    { name: "Sustainable Activewear Set", category: "clothing", price: 4100, image: "images/activewear.jpg" , greenpoints: 20},
+    { name: "Linen Summer Dress", category: "clothing", price: 2800, image: "images/summer-dress.jpg" , greenpoints: 20},
+    { name: "Plant-Dyed Silk Shirt", category: "clothing", price: 5200, image: "images/silk-shirt.jpg" , greenpoints: 20},
+    { name: "Eco-Friendly Swimwear", category: "clothing", price: 3600, image: "images/swimwear.jpg" , greenpoints: 30},
+    { name: "Handcrafted Leather Belt", category: "clothing", price: 1800, image: "images/leather-belt.jpg" , greenpoints: 20},
+    { name: "Upcycled Wool Hat", category: "clothing", price: 1200, image: "images/wool-hat.jpg" , greenpoints: 10},
+    { name: "Biodegradable Rain Jacket", category: "clothing", price: 5800, image: "images/rain-jacket.jpg" , greenpoints: 10},
+    { name: "Hemp Fabric Blazer", category: "clothing", price: 7600, image: "images/blazer.jpg" , greenpoints: 30},
+    { name: "Bamboo Sleepwear Set", category: "clothing", price: 3300, image: "images/sleepwear.jpg" , greenpoints: 50},
+    { name: "Recycled Polyester Windbreaker", category: "clothing", price: 4500, image: "images/windbreaker.jpg" , greenpoints: 10},
+    { name: "Vegan Leather Shoes", category: "clothing", price: 6000, image: "images/vegan-shoes.jpg" , greenpoints: 30},
+    { name: "Handwoven Wool Shawl", category: "clothing", price: 2800, image: "images/wool-shawl.jpg" , greenpoints: 40},
+    { name: "Reclaimed Fabric Long Coat", category: "clothing", price: 8800, image: "images/long-coat.jpg" , greenpoints: 10},
+    { name: "Sustainable Denim Jacket", category: "clothing", price: 5300, image: "images/denim-jacket.jpg" , greenpoints: 60},
+    { name: "Organic Cotton Pajama Set", category: "clothing", price: 4200, image: "images/pajama-set.jpg" , greenpoints: 30},
+    { name: "Eco-Friendly Winter Gloves", category: "clothing", price: 1500, image: "images/winter-gloves.jpg" , greenpoints: 20},
+    { name: "Biodegradable Yoga Pants", category: "clothing", price: 2800, image: "images/yoga-pants.jpg" , greenpoints: 10},
+    { name: "Hemp Workwear Overalls", category: "clothing", price: 4800, image: "images/overalls.jpg" , greenpoints: 10},
+    { name: "Sustainable Leather Wallet", category: "clothing", price: 2200, image: "images/leather-wallet.jpg" , greenpoints: 20},
+    { name: "Natural Wool Beanie", category: "clothing", price: 1600, image: "images/beanie.jpg" , greenpoints: 10},
+    { name: "Bamboo Silk Dress Shirt", category: "clothing", price: 6800, image: "images/dress-shirt.jpg" , greenpoints: 10},
+    { name: "Handwoven Cotton Sarong", category: "clothing", price: 2500, image: "images/cotton-sarong.jpg" , greenpoints: 40},
+    { name: "Vegan Leather Handbag", category: "clothing", price: 7500, image: "images/vegan-handbag.jpg" , greenpoints: 10},
+    { name: "Eco-Friendly Slippers", category: "clothing", price: 1700, image: "images/slippers.jpg" , greenpoints: 10},
+    { name: "Sustainable Puffer Jacket", category: "clothing", price: 9200, image: "images/puffer-jacket.jpg" , greenpoints: 50},
+    { name: "Upcycled Fabric Tote Bag", category: "clothing", price: 1400, image: "images/tote-bag.jpg" , greenpoints: 10},
+    { name: "Organic Cotton Beanie", category: "clothing", price: 1100, image: "images/cotton-beanie.jpg" , greenpoints: 60},
+    { name: "Handmade Wool Socks", category: "clothing", price: 1900, image: "images/wool-socks.jpg" , greenpoints: 10},
+    { name: "Sustainable Running Shoes", category: "clothing", price: 6700, image: "images/running-shoes.jpg" , greenpoints: 10},
+    { name: "Hemp Cargo Pants", category: "clothing", price: 3900, image: "images/cargo-pants.jpg" , greenpoints: 10},
+    { name: "Natural Fiber Baby Onesie", category: "clothing", price: 2100, image: "images/baby-onesie.jpg" , greenpoints: 40},
+    { name: "Sustainable Boho Maxi Dress", category: "clothing", price: 7800, image: "images/maxi-dress.jpg" , greenpoints: 10},
+    { name: "Recycled Fabric Cardigan", category: "clothing", price: 4500, image: "images/cardigan.jpg" , greenpoints: 10},
+    { name: "Organic Wool Mittens", category: "clothing", price: 1300, image: "images/mittens.jpg" , greenpoints: 10},
+    { name: "Reclaimed Cotton Denim Shorts", category: "clothing", price: 3400, image: "images/denim-shorts.jpg" , greenpoints: 10},
+    { name: "Vegan Suede Loafers", category: "clothing", price: 7200, image: "images/suede-loafers.jpg" , greenpoints: 10},
+    { name: "Bamboo Fabric Leggings", category: "clothing", price: 3200, image: "images/leggings.jpg" , greenpoints: 10},
+    { name: "Hemp Fabric Trousers", category: "clothing", price: 4300, image: "images/trousers.jpg" , greenpoints: 50},
+    { name: "Natural Dyed Linen Shirt", category: "clothing", price: 4600, image: "images/linen-shirt.jpg" , greenpoints: 20},
+    { name: "Eco-Friendly Baseball Cap", category: "clothing", price: 1200, image: "images/baseball-cap.jpg" , greenpoints: 30},
+    { name: "Sustainable Faux Fur Jacket", category: "clothing", price: 9500, image: "images/faux-fur.jpg" , greenpoints: 30},
+    { name: "Upcycled Canvas Messenger Bag", category: "clothing", price: 2700, image: "images/messenger-bag.jpg" , greenpoints: 10},
+    { name: "Handcrafted Wooden Sunglasses", category: "clothing", price: 5500, image: "images/wooden-sunglasses.jpg" , greenpoints: 80},
+    { name: "Eco-Friendly Lightweight Raincoat", category: "clothing", price: 4900, image: "images/raincoat.jpg" , greenpoints: 20},
+    { name: "Vegan Suede Backpack", category: "clothing", price: 8800, image: "images/backpack.jpg" , greenpoints: 40},
+    { name: "Bamboo Woven Sandals", category: "clothing", price: 3400, image: "images/sandals.jpg" , greenpoints: 30},
+    { name: "Organic Wool Blend Suit", category: "clothing", price: 13500, image: "images/wool-suit.jpg" , greenpoints: 70},
+    { name: "Hemp Fashion Blouse", category: "clothing", price: 5400, image: "images/fashion-blouse.jpg" , greenpoints: 20},
+        { name: "Bamboo Cutting Board", category: "kitchenware", price: 1200, image: "images/bamboo-cutting-board.jpg" , greenpoints: 90},
+        { name: "Recycled Glass Bowls Set", category: "kitchenware", price: 2500, image: "images/glass-bowls.jpg" , greenpoints: 30},
+        { name: "Eco-Friendly Wooden Utensil Set", category: "kitchenware", price: 900, image: "images/wooden-utensils.jpg" , greenpoints: 10},
+        { name: "Ceramic Dinner Plate Set", category: "kitchenware", price: 4500, image: "images/ceramic-plates.jpg" , greenpoints: 10},
+        { name: "Handmade Clay Mug Set", category: "kitchenware", price: 2200, image: "images/clay-mug.jpg" , greenpoints: 10},
+        { name: "Stainless Steel Reusable Straws", category: "kitchenware", price: 800, image: "images/steel-straws.jpg" , greenpoints: 10},
+        { name: "Organic Cotton Dish Towels", category: "kitchenware", price: 600, image: "images/dish-towels.jpg" , greenpoints: 10},
+        { name: "Sustainable Spice Jar Set", category: "kitchenware", price: 1300, image: "images/spice-jars.jpg" , greenpoints: 10},
+        { name: "Eco-Friendly Food Storage Containers", category: "kitchenware", price: 3200, image: "images/storage-containers.jpg" , greenpoints: 10},
+        { name: "Biodegradable Dish Sponge", category: "kitchenware", price: 300, image: "images/dish-sponge.jpg" , greenpoints: 10},
+        { name: "Handcrafted Clay Cooking Pot", category: "kitchenware", price: 5400, image: "images/clay-pot.jpg" , greenpoints: 10},
+        { name: "Bamboo Fiber Lunch Box", category: "kitchenware", price: 1800, image: "images/lunch-box.jpg" , greenpoints: 10},
+        { name: "Reusable Silicone Food Wrap", category: "kitchenware", price: 1100, image: "images/food-wrap.jpg" , greenpoints: 40},
+        { name: "Compostable Coffee Filters", category: "kitchenware", price: 500, image: "images/coffee-filters.jpg" , greenpoints: 10},
+        { name: "Reclaimed Wood Serving Tray", category: "kitchenware", price: 3400, image: "images/serving-tray.jpg" , greenpoints: 10},
+        { name: "Handwoven Placemats Set", category: "kitchenware", price: 1500, image: "images/placemats.jpg" , greenpoints: 10},
+        { name: "Recycled Glass Water Pitcher", category: "kitchenware", price: 2800, image: "images/water-pitcher.jpg" , greenpoints: 10},
+        { name: "Stainless Steel Compost Bin", category: "kitchenware", price: 3600, image: "images/compost-bin.jpg" , greenpoints: 10},
+        { name: "Coconut Shell Bowl Set", category: "kitchenware", price: 2100, image: "images/coconut-bowl.jpg" , greenpoints: 10},
+        { name: "Handmade Ceramic Tea Pot", category: "kitchenware", price: 4200, image: "images/tea-pot.jpg" , greenpoints: 10},
+        { name: "Eco-Friendly Wooden Rolling Pin", category: "kitchenware", price: 1700, image: "images/rolling-pin.jpg" , greenpoints: 10},
+        { name: "Recycled Plastic Measuring Cups", category: "kitchenware", price: 1400, image: "images/measuring-cups.jpg" , greenpoints: 30},
+        { name: "Bamboo Chopsticks Set", category: "kitchenware", price: 900, image: "images/chopsticks.jpg" , greenpoints: 10},
+        { name: "Upcycled Fabric Apron", category: "kitchenware", price: 2000, image: "images/apron.jpg" , greenpoints: 10},
+        { name: "Reusable Coffee Cup", category: "kitchenware", price: 2400, image: "images/reusable-coffee-cup.jpg" , greenpoints: 10},
+        { name: "Glass Meal Prep Containers", category: "kitchenware", price: 3800, image: "images/meal-prep.jpg" , greenpoints: 10},
+        { name: "Eco-Friendly Paper Napkins", category: "kitchenware", price: 700, image: "images/napkins.jpg" , greenpoints: 10},
+        { name: "Stainless Steel Ice Cube Tray", category: "kitchenware", price: 1900, image: "images/ice-cube-tray.jpg" , greenpoints: 20},
+        { name: "Palm Leaf Disposable Plates", category: "kitchenware", price: 1600, image: "images/leaf-plates.jpg" , greenpoints: 10},
+        { name: "Biodegradable Food Waste Bags", category: "kitchenware", price: 1200, image: "images/food-waste-bags.jpg" , greenpoints: 10},{ name: "Organic Cotton Bed Sheets", category: "home-essentials", price: 4500, image: "images/bed-sheets.jpg" , greenpoints: 10},
+        { name: "Eco-Friendly Laundry Detergent", category: "home-essentials", price: 1200, image: "images/laundry-detergent.jpg" , greenpoints: 10},
+        { name: "Sustainable Wooden Hangers", category: "home-essentials", price: 1500, image: "images/hangers.jpg" , greenpoints: 10},
+        { name: "Bamboo Floor Mat", category: "home-essentials", price: 2800, image: "images/floor-mat.jpg" , greenpoints: 10},
+        { name: "Handmade Clay Flower Vase", category: "home-essentials", price: 3500, image: "images/flower-vase.jpg" , greenpoints: 10},
+        { name: "Upcycled Cotton Cushion Covers", category: "home-essentials", price: 2200, image: "images/cushion-covers.jpg" , greenpoints: 10},
+        { name: "Bamboo Air Purifier", category: "home-essentials", price: 4200, image: "images/air-purifier.jpg" , greenpoints: 30},
+        { name: "Hemp Fabric Shower Curtain", category: "home-essentials", price: 3300, image: "images/shower-curtain.jpg" , greenpoints: 10},
+        { name: "Biodegradable Trash Bags", category: "home-essentials", price: 900, image: "images/trash-bags.jpg" , greenpoints: 10},
+        { name: "Sustainable Wall Hanging Art", category: "home-essentials", price: 4100, image: "images/wall-art.jpg" , greenpoints: 20},
+        { name: "Natural Wood Storage Baskets", category: "home-essentials", price: 3800, image: "images/storage-baskets.jpg" , greenpoints: 10},
+        { name: "Recycled Plastic Doormat", category: "home-essentials", price: 2000, image: "images/doormat.jpg" , greenpoints: 10},
+        { name: "Eco-Friendly Pillow Set", category: "home-essentials", price: 5400, image: "images/pillow-set.jpg" , greenpoints: 20},
+        { name: "Bamboo Fiber Curtains", category: "home-essentials", price: 4600, image: "images/curtains.jpg" , greenpoints: 10},
+        { name: "Organic Scented Candles", category: "home-essentials", price: 2500, image: "images/scented-candles.jpg" , greenpoints: 30},
+        { name: "Solar-Powered Table Lamp", category: "home-essentials", price: 4800, image: "images/solar-lamp.jpg" , greenpoints: 20},
+        { name: "Handwoven Wool Rugs", category: "home-essentials", price: 7600, image: "images/wool-rugs.jpg" , greenpoints: 20},
+        { name: "Eco-Friendly Mosquito Repellent", category: "home-essentials", price: 1200, image: "images/mosquito-repellent.jpg" , greenpoints: 30},
+        { name: "Upcycled Glass Vase", category: "home-essentials", price: 2600, image: "images/glass-vase.jpg" , greenpoints: 40},
+        { name: "Organic Wool Blanket", category: "home-essentials", price: 6700, image: "images/wool-blanket.jpg" , greenpoints: 10},
+        { name: "Recycled Plastic Storage Boxes", category: "home-essentials", price: 3400, image: "images/storage-boxes.jpg" }
+        // ... Add 50 more home essential items
+        // ... Add 40 more kitchenware items,
+
+
+
+        ]; // Add more products here
+
+        products.forEach(product => {
+            container.innerHTML += `
+                <div class="product-card">
+                    <img src="${product.image}" alt="${product.name}">
+                    <h3>${product.name}</h3>
+                    <p>Price: ₹${product.price}</p>
+                    <button onclick="addToWishlist('${product.name}')">💖 Wishlist</button>
+                    <button onclick="buyNow('${product.name}')">🛍️ Buy Now</button>
+                </div>
+            `;
+        });
+    }
+    function displayProducts() {
+    let container = document.getElementById("product-container");
+    container.innerHTML = "";
+
+    products.forEach(product => {
+        console.log("Product Data:", product); // ✅ Debug: Check if greenPoints exists
+
+        let rentPrice = Math.round(product.price * 0.93); // 7% less
+
+        container.innerHTML += `
+            <div class="product-card">
+                <img src="${product.image}" alt="${product.name}">
+                <h3>${product.name}</h3>
+                <p>Price: ₹${product.price}</p>
+                <p>Green Points: 🌱 ${product.greenPoints || 0}</p> <!-- ✅ Fix if undefined -->
+                <p>Rent Price: ₹${rentPrice} (7% off)</p>
+                <button class="buy-button" onclick="addToCart('${product.name}', ${product.price})">🛍️ Buy Now</button>
+                <button class="wishlist-button" onclick="addToWishlist('${product.name}')">💖 Wishlist</button>
+                <button class="rent-button" onclick="rentProduct('${product.name}', ${rentPrice})">🔄 Rent</button>
+                <button class="return-button" onclick="returnProduct('${product.name}')">🔁 Return</button>
+            </div>
+        `;
+    });
+}
+document.addEventListener("DOMContentLoaded", function () {
+    displayProducts();  // ✅ Ensure it runs on page load
+});
+
+
+    function addToWishlist(product) {
+        let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+        if (!wishlist.includes(product)) {
+            wishlist.push(product);
+            localStorage.setItem("wishlist", JSON.stringify(wishlist));
+        }
+        document.getElementById("home-page").classList.add("hidden");
+        document.getElementById("wishlist-page").classList.remove("hidden");
+        displayWishlist();
+    }
+
+    function buyNow(product) {
+        localStorage.setItem("checkoutItem", JSON.stringify(product));
+        document.getElementById("home-page").classList.add("hidden");
+        document.getElementById("checkout-page").classList.remove("hidden");
+        displayCheckout();
+    }
+</script>
+
+</body>
+</html>     
